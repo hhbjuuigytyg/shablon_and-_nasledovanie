@@ -1,0 +1,116 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+class Person {
+private:
+    string surname;
+    int id;
+public:
+    Person(const string& surname, int id) : surname(surname), id(id) {}
+    string getSurname() const { return surname; }
+    int getId() const { return id; }
+};
+
+class Book {
+private:
+    string book_name;
+    string creator;
+    string style;
+    bool take_book;
+    Person* borrower; 
+public:
+    Book(const string& name, const string& author, const string& genre)
+        : book_name(name), creator(author), style(genre), take_book(false), borrower(nullptr) {
+    }
+
+    void show_info() const {
+        cout << "Book: " << book_name << "\nAuthor: " << creator << "\nGenre: " << style << "\n";
+        if (take_book && borrower) {
+            cout << "Currently borrowed by: " << borrower->getSurname() << " (ID: " << borrower->getId() << ")\n";
+        }
+        else {
+            cout << "Available for borrowing.\n";
+        }
+    }
+
+    template <typename T>
+    void borrow_book(T& person) {
+        if (!take_book) {
+            take_book = true;
+            borrower = &person;
+            cout << "Book borrowed successfully by " << person.getSurname() << ".\n";
+        }
+        else {
+            cout << "Book is already borrowed.\n";
+        }
+    }
+
+    void return_book() {
+        if (take_book) {
+            cout << "Book returned successfully by " << borrower->getSurname() << ".\n";
+            take_book = false;
+            borrower = nullptr;
+        }
+        else {
+            cout << "Book was not borrowed.\n";
+        }
+    }
+
+    string getName() const { return book_name; }
+};
+
+class Library {
+private:
+    vector<Book> books;
+public:
+    void add_book(const Book& new_book) {
+        books.push_back(new_book);
+    }
+
+    void show_all_books() const {
+        for (const auto& bk : books) {
+            bk.show_info();
+            cout << "-\n";
+        }
+    }
+
+    Book* find_book_by_name(const string& name) {
+        for (auto& bk : books) {
+            if (bk.getName() == name) {
+                return &bk;
+            }
+        }
+        return nullptr;
+    }
+};
+
+int main() {
+    Library library;
+
+    library.add_book(Book("Война и мир", "Л. Толстой", "Роман"));
+    library.add_book(Book("1984", "Дж. Оруэлл", "Антиутопия"));
+    library.add_book(Book("Гарри Поттер", "Дж. К. Роулинг", "Фэнтези"));
+
+    Person person1("Иванов", 101);
+    Person person2("Петров", 102);
+
+    library.show_all_books();
+
+    Book* book = library.find_book_by_name("1984");
+    if (book) book->borrow_book(person1);
+
+    book = library.find_book_by_name("Гарри Поттер");
+    if (book) book->borrow_book(person2);
+
+    cout << "\nСостояние библиотеки после выдачи книг:\n";
+    library.show_all_books();
+
+    book = library.find_book_by_name("1984");
+    if (book) book->return_book();
+
+    cout << "\nСостояние библиотеки после возврата книги:\n";
+    library.show_all_books();
+}
