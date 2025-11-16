@@ -1,0 +1,1 @@
+# shablon_and-_nasledovanie
